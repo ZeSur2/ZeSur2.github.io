@@ -244,6 +244,9 @@ async function load() {
       } catch { return {repo, releases: []}; }
     }));
 
+    for (const p of data) for (const r of p.releases) for (const a of r.assets || [])
+      MAP[a.browser_download_url] = {url: a.url, name: a.name, type: a.content_type};
+
     const withRel = data.filter(p => p.releases.length).sort((a, b) => new Date(when(b.releases[0])) - new Date(when(a.releases[0])));
     const without = data.filter(p => !p.releases.length);
     const flat = withRel.map(p => ({repo: p.repo, rel: p.releases[0]}));
@@ -268,6 +271,37 @@ async function load() {
   }
   $('#refresh').classList.remove('spin');
 }
+
+/* Download through the page itself (fetch -> blob) so the app's blob interception
+   saves it to Downloads. Falls back to the normal link if anything fails. */
+const MAP = {};
+async function download(a, meta) {
+  const orig = a.innerHTML;
+  a.style.opacity = '.6'; a.style.pointerEvents = 'none';
+  a.innerHTML = '<span>Downloading…</span>';
+  try {
+    const r = await fetch(meta.url, {headers: {Accept: 'application/octet-stream'}});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const type = meta.name.endsWith('.apk') ? 'application/vnd.android.package-archive' : (meta.type || 'application/octet-stream');
+    const blob = new Blob([await r.blob()], {type});
+    const u = URL.createObjectURL(blob);
+    const x = document.createElement('a');
+    x.href = u; x.download = meta.name;
+    document.body.appendChild(x); x.click(); x.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch (err) {
+    location.href = a.href;
+  } finally {
+    a.innerHTML = orig; a.style.opacity = ''; a.style.pointerEvents = '';
+  }
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href*="/releases/download/"]');
+  const meta = a && MAP[a.href];
+  if (!meta) return;
+  e.preventDefault();
+  download(a, meta);
+});
 
 $('#refresh').onclick = load;
 load();

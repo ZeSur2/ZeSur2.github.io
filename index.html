@@ -265,6 +265,7 @@ async function load() {
     $('#app').innerHTML = html;
     const total = withRel.reduce((n, p) => n + p.releases.length, 0);
     $('#sub').textContent = `${repos.length} projects · ${total} releases`;
+    prefetchMain();
   } catch (e) {
     $('#app').innerHTML = `<div class="err">${esc(e.message)}</div>`;
     $('#sub').textContent = 'Could not load';
@@ -275,25 +276,76 @@ async function load() {
 /* Download through the page itself (fetch -> blob) so the app's blob interception
    saves it to Downloads. Falls back to the normal link if anything fails. */
 const MAP = {};
+const CACHE = {};   // finished blobs stay in memory: tapping again saves instantly
+const mb = n => (n / 1e6).toFixed(1);
+
+function save(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const x = document.createElement('a');
+  x.href = u; x.download = name;
+  document.body.appendChild(x); x.click(); x.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 120000);
+}
+
 async function download(a, meta) {
+  if (a.dataset.busy) return;
+  const type = meta.name.endsWith('.apk') ? 'application/vnd.android.package-archive' : (meta.type || 'application/octet-stream');
+  if (CACHE[meta.url]) { save(CACHE[meta.url], meta.name); return; }
+
   const orig = a.innerHTML;
-  a.style.opacity = '.6'; a.style.pointerEvents = 'none';
-  a.innerHTML = '<span>Downloading…</span>';
+  a.dataset.busy = '1';
+  a.style.position = 'relative'; a.style.overflow = 'hidden';
+  a.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35);transition:width .15s"></i>' +
+                '<span style="position:relative">Starting…</span><small style="position:relative"></small>';
+  const bar = a.querySelector('i'), label = a.querySelector('span'), stat = a.querySelector('small');
+  const t0 = Date.now();
   try {
     const r = await fetch(meta.url, {headers: {Accept: 'application/octet-stream'}});
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const type = meta.name.endsWith('.apk') ? 'application/vnd.android.package-archive' : (meta.type || 'application/octet-stream');
-    const blob = new Blob([await r.blob()], {type});
-    const u = URL.createObjectURL(blob);
-    const x = document.createElement('a');
-    x.href = u; x.download = meta.name;
-    document.body.appendChild(x); x.click(); x.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    const total = +r.headers.get('content-length') || meta.size || 0;
+    const parts = []; let got = 0;
+    const rd = r.body.getReader();
+    for (;;) {
+      const {done, value} = await rd.read();
+      if (done) break;
+      parts.push(value); got += value.length;
+      const pct = total ? Math.min(100, got / total * 100) : 0;
+      bar.style.width = pct + '%';
+      label.textContent = total ? Math.floor(pct) + '%' : mb(got) + ' MB';
+      stat.textContent = (got / 1e6 / Math.max(.1, (Date.now() - t0) / 1000)).toFixed(1) + ' MB/s';
+    }
+    label.textContent = 'Saving…'; stat.textContent = '';
+    const blob = new Blob(parts, {type});
+    CACHE[meta.url] = blob;
+    await new Promise(r => setTimeout(r, 50));   // let "Saving…" paint
+    save(blob, meta.name);
   } catch (err) {
-    location.href = a.href;
+    location.href = a.href;   // last resort: plain link
   } finally {
-    a.innerHTML = orig; a.style.opacity = ''; a.style.pointerEvents = '';
+    setTimeout(() => {
+      a.innerHTML = orig; a.style.position = a.style.overflow = ''; delete a.dataset.busy;
+    }, 1500);
   }
+}
+
+/* Start fetching the main APK of each card as soon as the page has loaded,
+   so by the time you tap, it is usually already downloaded. Skipped on data saver. */
+function prefetchMain() {
+  if (navigator.connection && navigator.connection.saveData) return;
+  const btns = [...document.querySelectorAll('.btn[href*="/releases/download/"]')].slice(0, 3);
+  btns.forEach(async (a, i) => {
+    const meta = MAP[a.href];
+    if (!meta || CACHE[meta.url] || meta.size > 60e6) return;
+    await new Promise(r => setTimeout(r, 1500 + i * 800));
+    if (CACHE[meta.url] || a.dataset.busy) return;
+    try {
+      const r = await fetch(meta.url, {headers: {Accept: 'application/octet-stream'}});
+      if (!r.ok) return;
+      const type = meta.name.endsWith('.apk') ? 'application/vnd.android.package-archive' : (meta.type || 'application/octet-stream');
+      CACHE[meta.url] = new Blob([await r.blob()], {type});
+      const s = a.querySelector('small'); if (s && !a.dataset.busy) s.textContent = size(meta.size) + ' · ready';
+    } catch {}
+  });
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href*="/releases/download/"]');

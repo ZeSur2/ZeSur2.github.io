@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="robots" content="noindex">
+<title>Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0b0f;--panel:#12141b;--panel2:#171a23;--line:#232733;--text:#eceef4;--mute:#8a90a2;
+        --accent:#8b9cff;--accent2:#c58bff;--green:#34d399;--red:#ff6b6b;--amber:#fbbf24;--r:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
+    background:radial-gradient(800px 380px at 90% -10%,rgba(139,156,255,.15),transparent 60%),var(--bg);
+    padding:calc(env(safe-area-inset-top) + 20px) 16px 90px}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .eyebrow{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+  header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+  .ib{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    display:grid;place-items:center;font-size:18px;cursor:pointer}
+  select,input[type=text],input[type=password],textarea{
+    width:100%;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;
+    padding:12px;font:inherit;font-size:15px;outline:none}
+  textarea{min-height:120px;font:13px 'JetBrains Mono',monospace;resize:vertical}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+  .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin:14px 0}
+  .tab{flex:1;text-align:center;padding:10px;border-radius:10px;font-weight:600;color:var(--mute);cursor:pointer;border:0;background:none;font-size:15px}
+  .tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0c14}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:13px;padding:13px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0c14;font:700 15px Inter,sans-serif;cursor:pointer}
+  .btn:disabled{opacity:.5}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+  .sm{display:inline-flex;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:none}
+  .row{display:flex;gap:8px;align-items:center}
+  .mute{color:var(--mute);font-size:13px}
+  label.l{display:block;margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;background:var(--mute)}
+  .dot.success{background:var(--green)} .dot.failure{background:var(--red)} .dot.cancelled{background:var(--mute)}
+  .dot.run{background:var(--amber);animation:p 1.2s infinite}
+  @keyframes p{50%{opacity:.35}}
+  .run{display:block}
+  .rtop{display:flex;gap:10px;align-items:flex-start}
+  .rt{font-weight:600;line-height:1.3;word-break:break-word}
+  .jobs{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+  .job{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13.5px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .files{margin:10px 0 0;padding:0;list-style:none}
+  .files li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:13.5px;word-break:break-all}
+  .files button{background:none;border:0;color:var(--red);font-size:16px}
+  .bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+  .msg{padding:12px;border-radius:12px;margin:10px 0;font-size:14px}
+  .msg.ok{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.35)}
+  .msg.err{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35)}
+  .hide{display:none!important}
+  code{font:12.5px 'JetBrains Mono',monospace;background:var(--panel);padding:1px 6px;border-radius:6px}
+  ol{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
+  .chk input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="eyebrow" id="who">not signed in</div><h1>Control</h1></div>
+    <div class="row"><button class="ib" id="reload" title="Refresh">↻</button><button class="ib" id="gear" title="Token">⚙</button></div>
+  </header>
+
+  <!-- token setup -->
+  <section id="setup" class="card hide">
+    <b>Connect GitHub (one time)</b>
+    <ol class="mute">
+      <li>GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate.</li>
+      <li>Repository access: <b>All repositories</b> (or pick yours).</li>
+      <li>Permissions: <b>Contents</b> = Read and write, <b>Actions</b> = Read and write, <b>Metadata</b> = Read.</li>
+      <li>Paste the token below.</li>
+    </ol>
+    <input id="tok" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off">
+    <div style="height:10px"></div>
+    <button class="btn" id="save">Save token</button>
+    <p class="mute">The token is stored only in this app's browser storage on this phone. It is never in the page source, so it is safe even though the site is public. Don't share this device's app data.</p>
+    <button class="sm hide" id="forget">Remove token</button>
+  </section>
+
+  <main id="main" class="hide">
+    <select id="repo"></select>
+    <div class="tabs">
+      <button class="tab on" data-t="actions">Actions</button>
+      <button class="tab" data-t="upload">Upload</button>
+    </div>
+
+    <!-- ACTIONS -->
+    <section id="t-actions">
+      <div class="row" style="margin-bottom:12px">
+        <select id="wf" style="flex:1"></select>
+        <button class="sm" id="dispatch">▶ Run</button>
+      </div>
+      <div id="runs"><div class="mute">Loading…</div></div>
+    </section>
+
+    <!-- UPLOAD -->
+    <section id="t-upload" class="hide">
+      <div class="card">
+        <label class="l" style="margin-top:0">Files</label>
+        <div class="row">
+          <button class="btn ghost" id="pick">＋ Choose files</button>
+          <button class="btn ghost" id="pickdir">＋ Folder</button>
+        </div>
+        <input id="file" type="file" multiple class="hide">
+        <input id="dir" type="file" webkitdirectory class="hide">
+        <ul class="files" id="flist"></ul>
+
+        <label class="l">Or paste a new file</label>
+        <input id="pname" type="text" placeholder="filename, e.g. app/src/Main.kt" autocapitalize="off">
+        <div style="height:8px"></div>
+        <textarea id="ptext" placeholder="paste code here…" spellcheck="false"></textarea>
+        <div style="height:8px"></div>
+        <button class="sm" id="padd">Add pasted file</button>
+
+        <label class="l">Folder in repo (optional)</label>
+        <input id="base" type="text" placeholder="leave empty for repo root" autocapitalize="off">
+        <label class="l">Commit message</label>
+        <input id="msgin" type="text" value="Update from phone">
+        <label class="l">Branch</label>
+        <select id="branch"></select>
+        <label class="chk"><input type="checkbox" id="skip"> Don't run Actions for this commit <span class="mute">([skip ci])</span></label>
+        <div style="height:14px"></div>
+        <button class="btn" id="go" disabled>Upload and commit</button>
+        <div class="bar hide" id="bar"><i></i></div>
+        <div id="upmsg"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY = 'ctl:token', RKEY = 'ctl:repo';
+const store = {
+  get(k){ try { return localStorage.getItem(k) } catch { return null } },
+  set(k,v){ try { localStorage.setItem(k,v) } catch {} },
+  del(k){ try { localStorage.removeItem(k) } catch {} }
+};
+let TOKEN = store.get(KEY) || '', ME = '', REPOS = [], REPO = null, FILES = [], timer = null, open = new Set();
+
+async function api(path, opt = {}) {
+  const r = await fetch('https://api.github.com' + path, {
+    ...opt,
+    headers: {Accept:'application/vnd.github+json','Authorization':'Bearer ' + TOKEN,'X-GitHub-Api-Version':'2022-11-28',
+              ...(opt.body ? {'Content-Type':'application/json'} : {}), ...(opt.headers||{})},
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  });
+  if (r.status === 204) return null;
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d.message || 'Error ' + r.status) + (r.status === 403 || r.status === 404 ? ' (check token permissions)' : ''));
+  return d;
+}
+
+const ago = d => { const s=(Date.now()-new Date(d))/1000;
+  for (const [n,u] of [[86400,'d'],[3600,'h'],[60,'m']]) if (s>=n) return Math.floor(s/n)+u+' ago'; return 'just now'; };
+const dur = (a,b) => { const s = Math.max(0, Math.round((new Date(b||Date.now()) - new Date(a))/1000)); return s>=60 ? Math.floor(s/60)+'m '+s%60+'s' : s+'s'; };
+const state = x => x.status !== 'completed' ? 'run' : (x.conclusion || 'cancelled');
+const word = x => x.status === 'queued' ? 'Queued' : x.status === 'in_progress' ? 'Running' : ({success:'Passed',failure:'Failed',cancelled:'Cancelled',skipped:'Skipped'}[x.conclusion] || x.conclusion);
+
+/* ---------- boot ---------- */
+async function boot() {
+  if (!TOKEN) { show('setup'); return; }
+  try {
+    const me = await api('/user'); ME = me.login; $('#who').textContent = '@' + ME;
+    REPOS = (await api('/user/repos?per_page=100&sort=pushed&affiliation=owner,collaborator')).filter(r => r.permissions && r.permissions.push && !r.archived);
+    $('#repo').innerHTML = REPOS.map(r => `<option value="${esc(r.full_name)}">${esc(r.name)}${r.private ? ' 🔒' : ''}</option>`).join('');
+    const saved = store.get(RKEY); if (saved && REPOS.some(r => r.full_name === saved)) $('#repo').value = saved;
+    show('main'); pickRepo();
+  } catch (e) {
+    show('setup'); $('#forget').classList.remove('hide');
+    $('#setup').insertAdjacentHTML('afterbegin', `<div class="msg err">${esc(e.message)}</div>`);
+  }
+}
+function show(w) { $('#setup').classList.toggle('hide', w !== 'setup'); $('#main').classList.toggle('hide', w !== 'main'); }
+
+$('#save').onclick = () => { const v = $('#tok').value.trim(); if (!v) return; TOKEN = v; store.set(KEY, v); $('#tok').value=''; boot(); };
+$('#forget').onclick = () => { store.del(KEY); TOKEN=''; location.reload(); };
+$('#gear').onclick = () => { show('setup'); $('#forget').classList.toggle('hide', !TOKEN); };
+$('#reload').onclick = () => REPO ? loadRuns() : boot();
+
+/* ---------- repo ---------- */
+async function pickRepo() {
+  REPO = $('#repo').value; store.set(RKEY, REPO);
+  open.clear();
+  const info = REPOS.find(r => r.full_name === REPO);
+  api(`/repos/${REPO}/branches?per_page=50`).then(b => {
+    $('#branch').innerHTML = b.map(x => `<option>${esc(x.name)}</option>`).join('');
+    $('#branch').value = info.default_branch;
+  }).catch(() => { $('#branch').innerHTML = `<option>${esc(info.default_branch)}</option>`; });
+  api(`/repos/${REPO}/actions/workflows`).then(w => {
+    const list = w.workflows.filter(x => x.state === 'active');
+    $('#wf').innerHTML = list.length ? list.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('') : '<option value="">No workflows</option>';
+  }).catch(() => { $('#wf').innerHTML = '<option value="">No workflows</option>'; });
+  loadRuns();
+}
+$('#repo').onchange = pickRepo;
+
+/* ---------- actions ---------- */
+async function loadRuns() {
+  clearTimeout(timer);
+  if (!REPO) return;
+  try {
+    const d = await api(`/repos/${REPO}/actions/runs?per_page=12`);
+    const runs = d.workflow_runs;
+    $('#runs').innerHTML = runs.length ? runs.map(runHtml).join('') : '<div class="card mute">No runs yet. Upload a file or push a commit.</div>';
+    for (const id of open) loadJobs(id);
+    const live = runs.some(r => r.status !== 'completed');
+    timer = setTimeout(loadRuns, live ? 5000 : 30000);
+  } catch (e) { $('#runs').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+function runHtml(r) {
+  const s = state(r), live = r.status !== 'completed';
+  return `<div class="card run" data-id="${r.id}">
+    <div class="rtop" data-toggle="${r.id}">
+      <span class="dot ${s}" style="margin-top:6px"></span>
+      <div style="flex:1;min-width:0">
+        <div class="rt">${esc(r.display_title || r.name)}</div>
+        <div class="mute">${esc(r.name)} · ${esc(r.head_branch)} · ${word(r)} · ${dur(r.run_started_at || r.created_at, live ? null : r.updated_at)} · ${ago(r.created_at)}</div>
+      </div>
+    </div>
+    <div class="jobs ${open.has(r.id) ? '' : 'hide'}" id="j${r.id}"><span class="mute">Loading…</span></div>
+    <div class="acts">
+      ${live ? `<button class="sm" data-cancel="${r.id}">■ Cancel</button>` : `<button class="sm" data-rerun="${r.id}">↻ Re-run</button>`}
+      ${s === 'failure' ? `<button class="sm" data-rerunf="${r.id}">↻ Re-run failed</button>` : ''}
+      <a class="sm" href="${r.html_url}">Logs ↗</a>
+      <button class="sm" data-art="${r.id}">⬇ Artifacts</button>
+    </div>
+    <div id="a${r.id}"></div>
+  </div>`;
+}
+async function loadJobs(id) {
+  const el = document.getElementById('j' + id); if (!el) return;
+  try {
+    const d = await api(`/repos/${REPO}/actions/runs/${id}/jobs`);
+    el.innerHTML = d.jobs.map(j => `<div class="job"><span class="dot ${state(j)}"></span><b>${esc(j.name)}</b><span class="mute">${word(j)}</span></div>
+      ${(j.steps||[]).map(s => `<div class="job mute" style="padding-left:19px"><span class="dot ${state(s)}" style="width:8px;height:8px"></span>${esc(s.name)}</div>`).join('')}`).join('') || '<span class="mute">No jobs yet</span>';
+  } catch (e) { el.innerHTML = `<span class="mute">${esc(e.message)}</span>`; }
+}
+$('#runs').addEventListener('click', async e => {
+  const t = e.target.closest('[data-toggle],[data-cancel],[data-rerun],[data-rerunf],[data-art]'); if (!t) return;
+  const d = t.dataset;
+  try {
+    if (d.toggle) { const id = +d.toggle; const j = document.getElementById('j'+id);
+      if (open.has(id)) { open.delete(id); j.classList.add('hide'); } else { open.add(id); j.classList.remove('hide'); loadJobs(id); } }
+    else if (d.cancel) { await api(`/repos/${REPO}/actions/runs/${d.cancel}/cancel`, {method:'POST'}); setTimeout(loadRuns, 1200); }
+    else if (d.rerun) { await api(`/repos/${REPO}/actions/runs/${d.rerun}/rerun`, {method:'POST'}); setTimeout(loadRuns, 1500); }
+    else if (d.rerunf) { await api(`/repos/${REPO}/actions/runs/${d.rerunf}/rerun-failed-jobs`, {method:'POST'}); setTimeout(loadRuns, 1500); }
+    else if (d.art) {
+      const box = document.getElementById('a'+d.art); box.innerHTML = '<div class="mute" style="margin-top:8px">Loading…</div>';
+      const a = await api(`/repos/${REPO}/actions/runs/${d.art}/artifacts`);
+      box.innerHTML = a.artifacts.length ? '<div class="acts">' + a.artifacts.map(x => `<button class="sm" data-dl="${x.id}" data-n="${esc(x.name)}">⬇ ${esc(x.name)} (${(x.size_in_bytes/1e6).toFixed(1)} MB)</button>`).join('') + '</div>'
+        : '<div class="mute" style="margin-top:8px">No artifacts (they expire after a while).</div>';
+    }
+  } catch (err) { alert(err.message); }
+});
+$('#runs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-dl]'); if (!b) return;
+  const orig = b.textContent; b.textContent = 'Downloading…';
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/actions/artifacts/${b.dataset.dl}/zip`, {headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json'}});
+    if (!r.ok) throw new Error('Artifact error ' + r.status);
+    const blob = await r.blob(), u = URL.createObjectURL(blob), x = document.createElement('a');
+    x.href = u; x.download = b.dataset.n + '.zip'; document.body.appendChild(x); x.click(); x.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 120000);
+  } catch (err) { alert(err.message); }
+  b.textContent = orig;
+});
+$('#dispatch').onclick = async () => {
+  const id = $('#wf').value; if (!id) return alert('No workflow found. The workflow needs "workflow_dispatch:" under "on:".');
+  const ref = $('#branch').value || REPOS.find(r => r.full_name === REPO).default_branch;
+  try { await api(`/repos/${REPO}/actions/workflows/${id}/dispatches`, {method:'POST', body:{ref}}); setTimeout(loadRuns, 2000); }
+  catch (e) { alert(e.message + '\n\nThe workflow file needs "workflow_dispatch:" under "on:" to be started manually.'); }
+};
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+  $('#t-actions').classList.toggle('hide', b.dataset.t !== 'actions');
+  $('#t-upload').classList.toggle('hide', b.dataset.t !== 'upload');
+  if (b.dataset.t === 'actions') loadRuns(); else clearTimeout(timer);
+});
+
+/* ---------- upload ---------- */
+const b64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+function renderFiles() {
+  $('#flist').innerHTML = FILES.map((f, i) => `<li><span>${esc(f.path)} <span class="mute">${f.blob.size > 1e6 ? (f.blob.size/1e6).toFixed(1)+' MB' : Math.max(1,Math.round(f.blob.size/1e3))+' KB'}</span></span><button data-rm="${i}">✕</button></li>`).join('');
+  $('#go').disabled = !FILES.length;
+}
+$('#flist').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { FILES.splice(+b.dataset.rm, 1); renderFiles(); } };
+$('#pick').onclick = () => $('#file').click();
+$('#pickdir').onclick = () => $('#dir').click();
+$('#file').onchange = e => { for (const f of e.target.files) FILES.push({path: f.name, blob: f}); e.target.value = ''; renderFiles(); };
+$('#dir').onchange = e => { for (const f of e.target.files) FILES.push({path: f.webkitRelativePath || f.name, blob: f}); e.target.value = ''; renderFiles(); };
+$('#padd').onclick = () => {
+  const n = $('#pname').value.trim().replace(/^\/+/, ''), t = $('#ptext').value;
+  if (!n || !t) return alert('Enter a file name and paste some content.');
+  FILES.push({path: n, blob: new Blob([t], {type:'text/plain'})}); $('#pname').value = ''; $('#ptext').value = ''; renderFiles();
+};
+const setBar = p => { $('#bar').classList.remove('hide'); $('#bar i').style.width = p + '%'; };
+const note = (cls, html) => $('#upmsg').innerHTML = `<div class="msg ${cls}">${html}</div>`;
+
+$('#go').onclick = async () => {
+  if (!FILES.length) return;
+  const go = $('#go'); go.disabled = true; $('#upmsg').innerHTML = '';
+  const branch = $('#branch').value;
+  const base = $('#base').value.trim().replace(/^\/+|\/+$/g, '');
+  let message = $('#msgin').value.trim() || 'Update from phone';
+  if ($('#skip').checked) message += ' [skip ci]';
+  try {
+    setBar(3);
+    const ref = await api(`/repos/${REPO}/git/ref/heads/${encodeURIComponent(branch)}`);
+    const parent = ref.object.sha;
+    const pc = await api(`/repos/${REPO}/git/commits/${parent}`);
+    const tree = [];
+    for (let i = 0; i < FILES.length; i++) {
+      const f = FILES[i];
+      const blob = await api(`/repos/${REPO}/git/blobs`, {method:'POST', body:{content: await b64(f.blob), encoding:'base64'}});
+      tree.push({path: (base ? base + '/' : '') + f.path, mode:'100644', type:'blob', sha: blob.sha});
+      setBar(5 + (i + 1) / FILES.length * 80);
+    }
+    const nt = await api(`/repos/${REPO}/git/trees`, {method:'POST', body:{base_tree: pc.tree.sha, tree}});
+    const c = await api(`/repos/${REPO}/git/commits`, {method:'POST', body:{message, tree: nt.sha, parents:[parent]}});
+    await api(`/repos/${REPO}/git/refs/heads/${encodeURIComponent(branch)}`, {method:'PATCH', body:{sha: c.sha}});
+    setBar(100);
+    note('ok', `Committed <b>${FILES.length}</b> file${FILES.length > 1 ? 's' : ''} to <code>${esc(branch)}</code> in one commit. ${$('#skip').checked ? '' : 'Switching to Actions…'}`);
+    FILES = []; renderFiles();
+    if (!$('#skip').checked) setTimeout(() => { document.querySelector('.tab[data-t=actions]').click(); setTimeout(loadRuns, 2500); setTimeout(loadRuns, 6000); }, 1200);
+  } catch (e) { note('err', esc(e.message)); go.disabled = !FILES.length; }
+  setTimeout(() => $('#bar').classList.add('hide'), 1500);
+};
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && REPO && !$('#t-actions').classList.contains('hide')) loadRuns(); });
+boot();
+</script>
+</body>
+</html>

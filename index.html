@@ -22,7 +22,7 @@
       radial-gradient(700px 380px at -10% 0%, rgba(197,139,255,.10), transparent 60%),
       var(--bg);
     min-height:100vh;
-    padding:calc(env(safe-area-inset-top) + 28px) 18px 60px;
+    padding:calc(env(safe-area-inset-top) + 28px) 18px 120px;
   }
   .wrap{max-width:680px;margin:0 auto}
 
@@ -116,6 +116,13 @@
   @keyframes sh{to{background-position:-200% 0}}
   .err{color:#ff7b7b;padding:14px;border:1px solid #4a2326;border-radius:14px;background:#1b1214}
   footer{margin-top:40px;text-align:center;color:var(--mute);font-size:12px}
+
+  /* bottom nav */
+  .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;
+    display:flex;gap:4px;padding:5px;background:rgba(18,20,27,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .nav a{padding:11px 24px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0c14}
 </style>
 </head>
 <body>
@@ -133,6 +140,7 @@
   <main id="app"><div class="skeleton"></div><div class="skeleton"></div></main>
   <footer>Pulled live from GitHub · reload for new releases</footer>
 </div>
+<nav class="nav"><a class="on" href="./index.html">Releases</a><a href="./control.html">Control</a></nav>
 
 <script>
 const USER = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'ZeSur2';

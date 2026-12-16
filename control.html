@@ -14,7 +14,7 @@
   html{background:var(--bg)}
   body{margin:0;color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh;
     background:radial-gradient(800px 380px at 90% -10%,rgba(139,156,255,.15),transparent 60%),var(--bg);
-    padding:calc(env(safe-area-inset-top) + 20px) 16px 90px}
+    padding:calc(env(safe-area-inset-top) + 20px) 16px 120px}
   .wrap{max-width:680px;margin:0 auto}
   h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em}
   .eyebrow{font:500 12px 'JetBrains Mono',monospace;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
@@ -63,6 +63,13 @@
   li{margin:4px 0}
   .chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}
   .chk input{width:18px;height:18px}
+
+  /* bottom nav */
+  .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:50;
+    display:flex;gap:4px;padding:5px;background:rgba(18,20,27,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .nav a{padding:11px 24px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+  .nav a.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#0b0c14}
 </style>
 </head>
 <body>
@@ -138,6 +145,8 @@
     </section>
   </main>
 </div>
+
+<nav class="nav"><a href="./index.html">Releases</a><a class="on" href="./control.html">Control</a></nav>
 
 <script>
 const $ = s => document.querySelector(s);
